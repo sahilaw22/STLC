@@ -1,0 +1,1 @@
+District package: XX_Module_1.xlsx follows the screenshot's eight columns; XX_Module_2 contains Herbalife scope, scaffold notes and evidence folders. Complete and execute automation, then include genuine HTML reports as required.

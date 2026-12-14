@@ -1,0 +1,1 @@
+State package contains XX_Module_1 (Excel + UI framework), XX_Module_2 (Postman collection/environment/results folder), and XX_Module_3 (SQL file). Replace NOT EXECUTED placeholders with genuine run evidence.

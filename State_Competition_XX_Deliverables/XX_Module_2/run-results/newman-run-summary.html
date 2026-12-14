@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Newman Execution Summary - ContactList_Chained_CRUD</title>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --card: #ffffff;
+      --border: #d0d7de;
+      --text: #1f2328;
+      --muted: #59636e;
+      --green: #1a7f37;
+      --green-bg: #dafbe1;
+      --red: #cf222e;
+      --red-bg: #ffebe9;
+      --blue: #0969da;
+      --blue-bg: #ddf4ff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1320px; margin: 0 auto; }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header h1 { margin: 0 0 6px 0; font-size: 22px; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .status-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.4px;
+    }
+    .status-pass { background: var(--green-bg); color: var(--green); border: 1px solid #82e596; }
+    .status-fail { background: var(--red-bg); color: var(--red); border: 1px solid #ff8182; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+    .card .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+    .card .value { font-size: 26px; font-weight: 700; margin-top: 4px; }
+    .card .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+    .section h2 { margin: 0 0 12px 0; font-size: 17px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: left; vertical-align: top; }
+    th { background: #f3f4f6; font-weight: 600; white-space: nowrap; }
+    .url-cell { max-width: 280px; word-break: break-all; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-weight: 600; font-size: 12px; white-space: nowrap; }
+    .badge-pass { background: var(--green-bg); color: var(--green); }
+    .badge-fail { background: var(--red-bg); color: var(--red); }
+    .method { display: inline-block; padding: 2px 7px; border-radius: 4px; font-weight: 700; font-size: 11px; }
+    .method-post { background: #fff8c5; color: #9a6700; }
+    .method-get { background: var(--blue-bg); color: var(--blue); }
+    .method-put { background: #fbefff; color: #8250df; }
+    .method-patch { background: #e8f5e9; color: #1a7f37; }
+    .method-delete { background: var(--red-bg); color: var(--red); }
+    .assert-list { margin: 0; padding-left: 16px; }
+    .assert-list li.pass { color: var(--green); }
+    .assert-list li.fail { color: var(--red); font-weight: 600; }
+    code { font-family: Consolas, "Courier New", monospace; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>ContactList_Chained_CRUD Execution Report</h1>
+        <div class="meta">
+          Environment: <strong>ContactList_Env</strong> |
+          Executed: <strong>2026-12-14 14:51:27 UTC</strong> |
+          Duration: <strong>7.23s</strong> |
+          Source: <code>newman-run-report.json</code>
+        </div>
+      </div>
+      <div class="status-pill status-pass">PASSED</div>
+    </div>
+
+    <div class="cards">
+      <div class="card">
+        <div class="label">Iterations</div>
+        <div class="value">2/2</div>
+        <div class="sub">0 failed</div>
+      </div>
+      <div class="card">
+        <div class="label">Collection Requests</div>
+        <div class="value">16/16</div>
+        <div class="sub">19 total HTTP calls incl. pre-request checks</div>
+      </div>
+      <div class="card">
+        <div class="label">Assertions</div>
+        <div class="value">42/42</div>
+        <div class="sub">0 failed</div>
+      </div>
+      <div class="card">
+        <div class="label">Response Time</div>
+        <div class="value">296 ms</div>
+        <div class="sub">Min 242 ms / Max 1010 ms</div>
+      </div>
+    </div>
+
+    <div class="section">
+      <h2>Iteration Datasets Executed</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>Initial Contact</th>
+            <th>Initial Email</th>
+            <th>PUT Updated Contact</th>
+            <th>PUT Email</th>
+            <th>PATCH firstName</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Iteration 1</td><td>Aarav Sharma</td><td><code>aarav.sharma.api01@example.com</code></td><td>Aarav Verma</td><td><code>aarav.verma.api01@example.com</code></td><td><code>AaravPatch</code></td></tr><tr><td>Iteration 2</td><td>Diya Nair</td><td><code>diya.nair.api02@example.com</code></td><td>Diya Menon</td><td><code>diya.menon.api02@example.com</code></td><td><code>DiyaPatch</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="section">
+      <h2>Request and Assertion Details (16/16 Requests Passed)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Iteration</th>
+            <th>Request Name</th>
+            <th>Method</th>
+            <th>Endpoint</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Size</th>
+            <th>Assertions</th>
+            <th>Assertion Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Iteration 1</td><td><code>01_Login_User</code></td><td><span class='method method-post'>POST</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/users/login</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>282 ms</td><td>302 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Login response matches Ajv Draft-07 schema</li><li class="pass">PASS: Logged-in user email matches configured userEmail</li></ul></td></tr><tr><td>2</td><td>Iteration 1</td><td><code>02_Create_Contact</code></td><td><span class='method method-post'>POST</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts</code></td><td><span class='badge badge-pass'>201 Created</span></td><td>252 ms</td><td>329 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 201 Created</li><li class="pass">PASS: Created contact matches Ajv Draft-07 schema</li><li class="pass">PASS: Created contact payload fields and owner match request data</li></ul></td></tr><tr><td>3</td><td>Iteration 1</td><td><code>03_Get_Contact_By_Id</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b200271d14c960015160021</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>243 ms</td><td>329 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Fetched contact matches Ajv Draft-07 schema</li><li class="pass">PASS: Fetched contact _id, owner, and all fields match created contact</li></ul></td></tr><tr><td>4</td><td>Iteration 1</td><td><code>04_Get_Contact_List</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>245 ms</td><td>331 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Contact list matches Ajv Draft-07 array schema</li><li class="pass">PASS: Created contactId is present in contact list with matching data</li></ul></td></tr><tr><td>5</td><td>Iteration 1</td><td><code>05_Update_Contact_PUT</code></td><td><span class='method method-put'>PUT</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b200271d14c960015160021</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>247 ms</td><td>339 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: PUT updated contact matches Ajv Draft-07 schema</li><li class="pass">PASS: PUT response reflects all updated fields and preserves _id and owner</li></ul></td></tr><tr><td>6</td><td>Iteration 1</td><td><code>06_Partial_Update_Contact_PATCH</code></td><td><span class='method method-patch'>PATCH</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b200271d14c960015160021</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>250 ms</td><td>344 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: PATCH updated contact matches Ajv Draft-07 schema</li><li class="pass">PASS: PATCH updates firstName while keeping lastName, email, _id, and owner unchanged</li></ul></td></tr><tr><td>7</td><td>Iteration 1</td><td><code>07_Delete_Contact</code></td><td><span class='method method-delete'>DELETE</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b200271d14c960015160021</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>249 ms</td><td>15 B</td><td>2/2</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Response body confirms contact deletion</li></ul></td></tr><tr><td>8</td><td>Iteration 1</td><td><code>08_Verify_Contact_Deleted</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b200271d14c960015160021</code></td><td><span class='badge badge-pass'>404 Not Found</span></td><td>246 ms</td><td>0 B</td><td>1/1</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 404 Not Found for deleted contact</li></ul></td></tr><tr><td>9</td><td>Iteration 2</td><td><code>01_Login_User</code></td><td><span class='method method-post'>POST</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/users/login</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>265 ms</td><td>302 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Login response matches Ajv Draft-07 schema</li><li class="pass">PASS: Logged-in user email matches configured userEmail</li></ul></td></tr><tr><td>10</td><td>Iteration 2</td><td><code>02_Create_Contact</code></td><td><span class='method method-post'>POST</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts</code></td><td><span class='badge badge-pass'>201 Created</span></td><td>251 ms</td><td>321 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 201 Created</li><li class="pass">PASS: Created contact matches Ajv Draft-07 schema</li><li class="pass">PASS: Created contact payload fields and owner match request data</li></ul></td></tr><tr><td>11</td><td>Iteration 2</td><td><code>03_Get_Contact_By_Id</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b20027453b8e800153a5194</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>245 ms</td><td>321 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Fetched contact matches Ajv Draft-07 schema</li><li class="pass">PASS: Fetched contact _id, owner, and all fields match created contact</li></ul></td></tr><tr><td>12</td><td>Iteration 2</td><td><code>04_Get_Contact_List</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>242 ms</td><td>323 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Contact list matches Ajv Draft-07 array schema</li><li class="pass">PASS: Created contactId is present in contact list with matching data</li></ul></td></tr><tr><td>13</td><td>Iteration 2</td><td><code>05_Update_Contact_PUT</code></td><td><span class='method method-put'>PUT</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b20027453b8e800153a5194</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>250 ms</td><td>327 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: PUT updated contact matches Ajv Draft-07 schema</li><li class="pass">PASS: PUT response reflects all updated fields and preserves _id and owner</li></ul></td></tr><tr><td>14</td><td>Iteration 2</td><td><code>06_Partial_Update_Contact_PATCH</code></td><td><span class='method method-patch'>PATCH</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b20027453b8e800153a5194</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>250 ms</td><td>332 B</td><td>3/3</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: PATCH updated contact matches Ajv Draft-07 schema</li><li class="pass">PASS: PATCH updates firstName while keeping lastName, email, _id, and owner unchanged</li></ul></td></tr><tr><td>15</td><td>Iteration 2</td><td><code>07_Delete_Contact</code></td><td><span class='method method-delete'>DELETE</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b20027453b8e800153a5194</code></td><td><span class='badge badge-pass'>200 OK</span></td><td>246 ms</td><td>15 B</td><td>2/2</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 200 OK</li><li class="pass">PASS: Response body confirms contact deletion</li></ul></td></tr><tr><td>16</td><td>Iteration 2</td><td><code>08_Verify_Contact_Deleted</code></td><td><span class='method method-get'>GET</span></td><td class='url-cell'><code>https://thinking-tester-contact-list.herokuapp.com/contacts/6b20027453b8e800153a5194</code></td><td><span class='badge badge-pass'>404 Not Found</span></td><td>245 ms</td><td>0 B</td><td>1/1</td><td><ul class='assert-list'><li class="pass">PASS: Status code is 404 Not Found for deleted contact</li></ul></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

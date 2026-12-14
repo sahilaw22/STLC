@@ -1,0 +1,672 @@
+{
+  "info": {
+    "_postman_id": "a1b2c3d4-5678-4901-8abc-100000000001",
+    "name": "ContactList_Chained_CRUD",
+    "description": "Chained CRUD API test suite for the Thinking Tester Contact List API (Login, Create, Get by ID, Get List, PUT Update, PATCH Update, Delete, and Verify 404). Parameterized for any user with Ajv Draft-07 schema and exact payload assertions.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01_Login_User",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.environment.unset('contactId');",
+              "",
+              "const baseUrl = pm.variables.get('baseUrl');",
+              "const email = pm.variables.get('userEmail');",
+              "const password = pm.variables.get('userPassword');",
+              "const firstName = pm.variables.get('userFirstName') || 'State';",
+              "const lastName = pm.variables.get('userLastName') || 'Competitor';",
+              "const autoRegister = String(pm.variables.get('autoRegisterIfMissing') || 'true').toLowerCase() === 'true';",
+              "",
+              "if (!baseUrl || !email || !password) {",
+              "    throw new Error('Missing required variables: baseUrl, userEmail, or userPassword');",
+              "}",
+              "",
+              "pm.sendRequest({",
+              "    url: `${baseUrl}/users/login`,",
+              "    method: 'POST',",
+              "    header: { 'Content-Type': 'application/json' },",
+              "    body: {",
+              "        mode: 'raw',",
+              "        raw: JSON.stringify({ email, password })",
+              "    }",
+              "}, function (err, res) {",
+              "    if (err) {",
+              "        console.error('Pre-request login check failed:', err);",
+              "        return;",
+              "    }",
+              "    if (res.code === 401 && autoRegister) {",
+              "        pm.sendRequest({",
+              "            url: `${baseUrl}/users`,",
+              "            method: 'POST',",
+              "            header: { 'Content-Type': 'application/json' },",
+              "            body: {",
+              "                mode: 'raw',",
+              "                raw: JSON.stringify({ firstName, lastName, email, password })",
+              "            }",
+              "        }, function (regErr, regRes) {",
+              "            if (regErr) {",
+              "                console.error('Auto-register user failed:', regErr);",
+              "            } else {",
+              "                console.log('Auto-register user HTTP status:', regRes.code);",
+              "            }",
+              "        });",
+              "    }",
+              "});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const loginSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['user', 'token'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        user: {",
+              "            type: 'object',",
+              "            required: ['_id', 'firstName', 'lastName', 'email', '__v'],",
+              "            additionalProperties: true,",
+              "            properties: {",
+              "                _id: { type: 'string', minLength: 1 },",
+              "                firstName: { type: 'string', minLength: 1 },",
+              "                lastName: { type: 'string', minLength: 1 },",
+              "                email: { type: 'string', minLength: 3 },",
+              "                __v: { type: 'integer' }",
+              "            }",
+              "        },",
+              "        token: { type: 'string', minLength: 10 }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Login response matches Ajv Draft-07 schema', function () {",
+              "    const valid = ajv.validate(loginSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('Logged-in user email matches configured userEmail', function () {",
+              "    const expectedEmail = String(pm.variables.get('userEmail')).toLowerCase();",
+              "    pm.expect(String(json.user.email).toLowerCase()).to.eql(expectedEmail);",
+              "    pm.expect(json.token).to.be.a('string').and.not.be.empty;",
+              "});",
+              "",
+              "pm.environment.set('authToken', json.token);",
+              "pm.environment.set('userId', json.user._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"password\": \"{{userPassword}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "02_Create_Contact",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const contactSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['_id', 'firstName', 'lastName', 'owner', '__v'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        _id: { type: 'string', minLength: 1 },",
+              "        firstName: { type: 'string', minLength: 1 },",
+              "        lastName: { type: 'string', minLength: 1 },",
+              "        birthdate: { type: 'string' },",
+              "        email: { type: 'string' },",
+              "        phone: { type: 'string' },",
+              "        street1: { type: 'string' },",
+              "        street2: { type: 'string' },",
+              "        city: { type: 'string' },",
+              "        stateProvince: { type: 'string' },",
+              "        postalCode: { type: 'string' },",
+              "        country: { type: 'string' },",
+              "        owner: { type: 'string', minLength: 1 },",
+              "        __v: { type: 'integer' }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Status code is 201 Created', function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Created contact matches Ajv Draft-07 schema', function () {",
+              "    const valid = ajv.validate(contactSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('Created contact payload fields and owner match request data', function () {",
+              "    const fields = ['firstName', 'lastName', 'birthdate', 'email', 'phone', 'street1', 'street2', 'city', 'stateProvince', 'postalCode', 'country'];",
+              "    fields.forEach(function (field) {",
+              "        pm.expect(json[field], `Field mismatch for ${field}`).to.eql(pm.variables.get(field));",
+              "    });",
+              "    pm.expect(json.owner).to.eql(pm.environment.get('userId'));",
+              "});",
+              "",
+              "pm.environment.set('contactId', json._id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"{{firstName}}\",\n  \"lastName\": \"{{lastName}}\",\n  \"birthdate\": \"{{birthdate}}\",\n  \"email\": \"{{email}}\",\n  \"phone\": \"{{phone}}\",\n  \"street1\": \"{{street1}}\",\n  \"street2\": \"{{street2}}\",\n  \"city\": \"{{city}}\",\n  \"stateProvince\": \"{{stateProvince}}\",\n  \"postalCode\": \"{{postalCode}}\",\n  \"country\": \"{{country}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/contacts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "03_Get_Contact_By_Id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const contactSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['_id', 'firstName', 'lastName', 'owner', '__v'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        _id: { type: 'string', minLength: 1 },",
+              "        firstName: { type: 'string', minLength: 1 },",
+              "        lastName: { type: 'string', minLength: 1 },",
+              "        birthdate: { type: 'string' },",
+              "        email: { type: 'string' },",
+              "        phone: { type: 'string' },",
+              "        street1: { type: 'string' },",
+              "        street2: { type: 'string' },",
+              "        city: { type: 'string' },",
+              "        stateProvince: { type: 'string' },",
+              "        postalCode: { type: 'string' },",
+              "        country: { type: 'string' },",
+              "        owner: { type: 'string', minLength: 1 },",
+              "        __v: { type: 'integer' }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Fetched contact matches Ajv Draft-07 schema', function () {",
+              "    const valid = ajv.validate(contactSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('Fetched contact _id, owner, and all fields match created contact', function () {",
+              "    pm.expect(json._id).to.eql(pm.environment.get('contactId'));",
+              "    pm.expect(json.owner).to.eql(pm.environment.get('userId'));",
+              "    const fields = ['firstName', 'lastName', 'birthdate', 'email', 'phone', 'street1', 'street2', 'city', 'stateProvince', 'postalCode', 'country'];",
+              "    fields.forEach(function (field) {",
+              "        pm.expect(json[field], `Field mismatch for ${field}`).to.eql(pm.variables.get(field));",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/contacts/{{contactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts",
+            "{{contactId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "04_Get_Contact_List",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const contactSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['_id', 'firstName', 'lastName', 'owner', '__v'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        _id: { type: 'string', minLength: 1 },",
+              "        firstName: { type: 'string', minLength: 1 },",
+              "        lastName: { type: 'string', minLength: 1 },",
+              "        birthdate: { type: 'string' },",
+              "        email: { type: 'string' },",
+              "        phone: { type: 'string' },",
+              "        street1: { type: 'string' },",
+              "        street2: { type: 'string' },",
+              "        city: { type: 'string' },",
+              "        stateProvince: { type: 'string' },",
+              "        postalCode: { type: 'string' },",
+              "        country: { type: 'string' },",
+              "        owner: { type: 'string', minLength: 1 },",
+              "        __v: { type: 'integer' }",
+              "    }",
+              "};",
+              "",
+              "const contactListSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'array',",
+              "    minItems: 1,",
+              "    items: contactSchema",
+              "};",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('Contact list matches Ajv Draft-07 array schema', function () {",
+              "    const valid = ajv.validate(contactListSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('Created contactId is present in contact list with matching data', function () {",
+              "    const targetId = pm.environment.get('contactId');",
+              "    const matched = json.find(function (item) { return item._id === targetId; });",
+              "    pm.expect(matched, `Contact ${targetId} not found in list`).to.be.an('object');",
+              "    pm.expect(matched.firstName).to.eql(pm.variables.get('firstName'));",
+              "    pm.expect(matched.lastName).to.eql(pm.variables.get('lastName'));",
+              "    pm.expect(matched.email).to.eql(pm.variables.get('email'));",
+              "    pm.expect(matched.owner).to.eql(pm.environment.get('userId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/contacts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05_Update_Contact_PUT",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const contactSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['_id', 'firstName', 'lastName', 'owner', '__v'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        _id: { type: 'string', minLength: 1 },",
+              "        firstName: { type: 'string', minLength: 1 },",
+              "        lastName: { type: 'string', minLength: 1 },",
+              "        birthdate: { type: 'string' },",
+              "        email: { type: 'string' },",
+              "        phone: { type: 'string' },",
+              "        street1: { type: 'string' },",
+              "        street2: { type: 'string' },",
+              "        city: { type: 'string' },",
+              "        stateProvince: { type: 'string' },",
+              "        postalCode: { type: 'string' },",
+              "        country: { type: 'string' },",
+              "        owner: { type: 'string', minLength: 1 },",
+              "        __v: { type: 'integer' }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('PUT updated contact matches Ajv Draft-07 schema', function () {",
+              "    const valid = ajv.validate(contactSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('PUT response reflects all updated fields and preserves _id and owner', function () {",
+              "    pm.expect(json._id).to.eql(pm.environment.get('contactId'));",
+              "    pm.expect(json.owner).to.eql(pm.environment.get('userId'));",
+              "    const fields = ['firstName', 'lastName', 'birthdate', 'email', 'phone', 'street1', 'street2', 'city', 'stateProvince', 'postalCode', 'country'];",
+              "    fields.forEach(function (field) {",
+              "        pm.expect(json[field], `Updated field mismatch for ${field}`).to.eql(pm.variables.get('upd_' + field));",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"{{upd_firstName}}\",\n  \"lastName\": \"{{upd_lastName}}\",\n  \"birthdate\": \"{{upd_birthdate}}\",\n  \"email\": \"{{upd_email}}\",\n  \"phone\": \"{{upd_phone}}\",\n  \"street1\": \"{{upd_street1}}\",\n  \"street2\": \"{{upd_street2}}\",\n  \"city\": \"{{upd_city}}\",\n  \"stateProvince\": \"{{upd_stateProvince}}\",\n  \"postalCode\": \"{{upd_postalCode}}\",\n  \"country\": \"{{upd_country}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/contacts/{{contactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts",
+            "{{contactId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06_Partial_Update_Contact_PATCH",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const Ajv = require('ajv');",
+              "const ajv = new Ajv({ allErrors: true });",
+              "",
+              "const contactSchema = {",
+              "    $schema: 'http://json-schema.org/draft-07/schema#',",
+              "    type: 'object',",
+              "    required: ['_id', 'firstName', 'lastName', 'owner', '__v'],",
+              "    additionalProperties: true,",
+              "    properties: {",
+              "        _id: { type: 'string', minLength: 1 },",
+              "        firstName: { type: 'string', minLength: 1 },",
+              "        lastName: { type: 'string', minLength: 1 },",
+              "        birthdate: { type: 'string' },",
+              "        email: { type: 'string' },",
+              "        phone: { type: 'string' },",
+              "        street1: { type: 'string' },",
+              "        street2: { type: 'string' },",
+              "        city: { type: 'string' },",
+              "        stateProvince: { type: 'string' },",
+              "        postalCode: { type: 'string' },",
+              "        country: { type: 'string' },",
+              "        owner: { type: 'string', minLength: 1 },",
+              "        __v: { type: 'integer' }",
+              "    }",
+              "};",
+              "",
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "const json = pm.response.json();",
+              "",
+              "pm.test('PATCH updated contact matches Ajv Draft-07 schema', function () {",
+              "    const valid = ajv.validate(contactSchema, json);",
+              "    pm.expect(valid, ajv.errorsText()).to.be.true;",
+              "});",
+              "",
+              "pm.test('PATCH updates firstName while keeping lastName, email, _id, and owner unchanged', function () {",
+              "    pm.expect(json._id).to.eql(pm.environment.get('contactId'));",
+              "    pm.expect(json.owner).to.eql(pm.environment.get('userId'));",
+              "    pm.expect(json.firstName).to.eql(pm.variables.get('patch_firstName'));",
+              "    pm.expect(json.lastName).to.eql(pm.variables.get('upd_lastName'));",
+              "    pm.expect(json.email).to.eql(pm.variables.get('upd_email'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"{{patch_firstName}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/contacts/{{contactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts",
+            "{{contactId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07_Delete_Contact",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200 OK', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test('Response body confirms contact deletion', function () {",
+              "    pm.expect(pm.response.text().trim()).to.eql('Contact deleted');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/contacts/{{contactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts",
+            "{{contactId}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08_Verify_Contact_Deleted",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 Not Found for deleted contact', function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.environment.unset('contactId');"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{authToken}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/contacts/{{contactId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "contacts",
+            "{{contactId}}"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}

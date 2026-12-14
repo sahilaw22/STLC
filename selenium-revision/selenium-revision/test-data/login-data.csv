@@ -1,0 +1,4 @@
+username,password,expectedMessage
+tomsmith,SuperSecretPassword!,You logged into a secure area!
+tomsmith,wrongPassword,Your password is invalid!
+nobody,SuperSecretPassword!,Your username is invalid!

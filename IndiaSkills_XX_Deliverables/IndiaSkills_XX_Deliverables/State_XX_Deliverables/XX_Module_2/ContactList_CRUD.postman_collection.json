@@ -1,0 +1,204 @@
+{
+  "info": {
+    "name": "IndiaSkills State Contact CRUD",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Chained token and contactId CRUD. Confirm live API docs and response fields before use."
+  },
+  "item": [
+    {
+      "name": "1 Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/users/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"{{email}}\", \"password\": \"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login success',()=>pm.response.to.have.status(200)); const j=pm.response.json(); pm.expect(j).to.have.property('token'); pm.environment.set('token',j.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 Create Contact",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"firstName\": \"{{firstName}}\", \"lastName\": \"{{lastName}}\", \"birthdate\": \"1995-05-20\", \"email\": \"{{contactEmail}}\", \"phone\": \"9876543210\", \"street1\": \"12 Test Road\", \"city\": \"Jammu\", \"stateProvince\": \"Jammu and Kashmir\", \"postalCode\": \"180001\", \"country\": \"India\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created',()=>pm.response.to.have.status(201)); const j=pm.response.json(); pm.expect(j).to.have.property('_id'); pm.environment.set('contactId',j._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 Get Contact",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('fetched',()=>pm.response.to.have.status(200)); const j=pm.response.json(); pm.expect(j._id).to.eql(pm.environment.get('contactId'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4 Update Contact",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"firstName\": \"{{firstName}}\", \"lastName\": \"{{updatedLastName}}\", \"birthdate\": \"1995-05-20\", \"email\": \"{{contactEmail}}\", \"phone\": \"9876543211\", \"street1\": \"12 Updated Road\", \"city\": \"Jammu\", \"stateProvince\": \"Jammu and Kashmir\", \"postalCode\": \"180001\", \"country\": \"India\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('updated',()=>pm.response.to.have.status(200)); const j=pm.response.json(); pm.expect(j.lastName).to.eql(pm.environment.get('updatedLastName'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5 Verify Update",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('update persisted',()=>pm.response.to.have.status(200)); const j=pm.response.json(); pm.expect(j.lastName).to.eql(pm.environment.get('updatedLastName'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6 Delete Contact",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deleted',()=>pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 Verify Deleted",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/contacts/{{contactId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('deleted contact not found',()=>pm.expect(pm.response.code).to.be.oneOf([404,400]));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

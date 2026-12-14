@@ -1,0 +1,7 @@
+target/
+snaps/
+*.class
+.idea/
+.settings/
+.classpath
+.project

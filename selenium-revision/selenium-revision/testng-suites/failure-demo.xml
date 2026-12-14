@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Fails on purpose to show the screenshot-on-failure listener (see target/screenshots). -->
+<suite name="Failure demo">
+  <test name="failure">
+    <groups><run><include name="intentional-fail"/></run></groups>
+    <packages><package name="com.revision.added"/></packages>
+  </test>
+</suite>

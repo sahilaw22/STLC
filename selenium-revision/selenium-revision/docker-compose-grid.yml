@@ -1,0 +1,23 @@
+# Selenium Grid 4 on Docker:  docker compose -f docker-compose-grid.yml up -d   (UI: http://localhost:4444)
+services:
+  selenium-hub:
+    image: selenium/hub:4.27.0
+    ports: ["4442:4442", "4443:4443", "4444:4444"]
+  chrome:
+    image: selenium/node-chrome:4.27.0
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment: &node-env
+      SE_EVENT_BUS_HOST: selenium-hub
+      SE_EVENT_BUS_PUBLISH_PORT: 4442
+      SE_EVENT_BUS_SUBSCRIBE_PORT: 4443
+  firefox:
+    image: selenium/node-firefox:4.27.0
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment: *node-env
+  edge:
+    image: selenium/node-edge:4.27.0
+    shm_size: 2gb
+    depends_on: [selenium-hub]
+    environment: *node-env

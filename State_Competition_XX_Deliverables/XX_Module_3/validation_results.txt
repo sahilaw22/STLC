@@ -1,0 +1,148 @@
+================================================================================
+IndiaSkills 2025 State Competition - Module 3 SQL Database Validation Results
+SQLite Version: 3.50.4
+================================================================================
+
+SECTION 1A: PDF PAGE 8 RAW DATA ANOMALY CHECK (PRAGMA foreign_keys = ON)
+--------------------------------------------------------------------------------
+Confirmed expected FK rejection on raw PDF Page 8 EVALUATION rows: FOREIGN KEY constraint failed
+Reason: Page 8 prints StudentIDFK = 2001..2004 (instead of 1001..1004) and
+TeacherIDFK = 2001..2003 (Subject IDs instead of Teacher IDs 4001..4003).
+
+SECTION 1B: RAW PDF PAGE 8 ROWS (PRAGMA foreign_keys = OFF FOR EVALUATION)
+--------------------------------------------------------------------------------
+[Query 1: Teachers taking 'Maths'] (1 row(s))
++------------+--------------+
+| Teacher_ID | Teacher_Name |
++------------+--------------+
+| 4001       | Meenu S      |
++------------+--------------+
+
+[Query 2: Class and Section where 'French' is taught] (0 row(s))
++-----------+---------+
+| Class_Std | Section |
++-----------+---------+
+| (0 rows)            |
++-----------+---------+
+
+[Query 3: Student count per class in '2019-2020' (LEFT JOIN, includes zero counts)] (5 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
+| Second    | A       | 0             |
+| Second    | B       | 0             |
+| Third     | A       | 0             |
++-----------+---------+---------------+
+
+[Query 4: Teacher(s) taking maximum number of subjects (tie-safe)] (3 row(s))
++--------------+---------------+
+| Teacher_Name | Subject_Count |
++--------------+---------------+
+| Jai R        | 1             |
+| Meenu S      | 1             |
+| Ram Naik     | 1             |
++--------------+---------------+
+
+[Query 3 Variant: INNER JOIN non-zero-only classes in '2019-2020'] (2 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
++-----------+---------+---------------+
+
+SECTION 2: FK-CONSISTENT PDF PAGE 8 SAMPLE DATA (PRAGMA foreign_keys = ON)
+--------------------------------------------------------------------------------
+[Query 1: Teachers taking 'Maths'] (1 row(s))
++------------+--------------+
+| Teacher_ID | Teacher_Name |
++------------+--------------+
+| 4001       | Meenu S      |
++------------+--------------+
+
+[Query 2: Class and Section where 'French' is taught] (0 row(s))
++-----------+---------+
+| Class_Std | Section |
++-----------+---------+
+| (0 rows)            |
++-----------+---------+
+
+[Query 3: Student count per class in '2019-2020' (LEFT JOIN, includes zero counts)] (5 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
+| Second    | A       | 0             |
+| Second    | B       | 0             |
+| Third     | A       | 0             |
++-----------+---------+---------------+
+
+[Query 4: Teacher(s) taking maximum number of subjects (tie-safe)] (3 row(s))
++--------------+---------------+
+| Teacher_Name | Subject_Count |
++--------------+---------------+
+| Jai R        | 1             |
+| Meenu S      | 1             |
+| Ram Naik     | 1             |
++--------------+---------------+
+
+[Query 3 Variant: INNER JOIN non-zero-only classes in '2019-2020'] (2 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
++-----------+---------+---------------+
+
+SECTION 3: EXTENDED VALIDATION DATASET (PRAGMA foreign_keys = ON)
+Adds Subject 2004 ('French', Class 3003 Second A, Teacher 4001 Meenu S)
+and Subject 2005 ('History', Class 3004 Second B, Teacher 4002 Ram Naik)
+to validate non-empty 'French' results and a multi-subject tie (2 vs 1).
+--------------------------------------------------------------------------------
+[Query 1: Teachers taking 'Maths'] (1 row(s))
++------------+--------------+
+| Teacher_ID | Teacher_Name |
++------------+--------------+
+| 4001       | Meenu S      |
++------------+--------------+
+
+[Query 2: Class and Section where 'French' is taught] (1 row(s))
++-----------+---------+
+| Class_Std | Section |
++-----------+---------+
+| Second    | A       |
++-----------+---------+
+
+[Query 3: Student count per class in '2019-2020' (LEFT JOIN, includes zero counts)] (5 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
+| Second    | A       | 0             |
+| Second    | B       | 0             |
+| Third     | A       | 0             |
++-----------+---------+---------------+
+
+[Query 4: Teacher(s) taking maximum number of subjects (tie-safe)] (2 row(s))
++--------------+---------------+
+| Teacher_Name | Subject_Count |
++--------------+---------------+
+| Meenu S      | 2             |
+| Ram Naik     | 2             |
++--------------+---------------+
+
+[Query 3 Variant: INNER JOIN non-zero-only classes in '2019-2020'] (2 row(s))
++-----------+---------+---------------+
+| Class_Std | Section | Student_Count |
++-----------+---------+---------------+
+| First     | A       | 1             |
+| First     | B       | 1             |
++-----------+---------+---------------+
+
+================================================================================
+VALIDATION SUMMARY: ALL ASSERTIONS PASSED (0 SQL ERRORS)
+================================================================================

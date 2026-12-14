@@ -1,0 +1,4 @@
+# District Module 2 — Herbalife India UI automation
+Required scope from District Sample Project: homepage load; header navigation; logo-to-home; search panel; four popular product tiles and their detail navigation; five-to-six popular search terms and results navigation; close search panel; Products mega-menu By Type and By Need sub-navigation; product list page; flavour filter; price filter; sort options.
+
+Inspect the live India site before coding: menus, product names/prices and DOM can change. Use stable locators and verify sorting from actual displayed values. This folder is a structured implementation handoff, not a claim of a completed passing suite. Build Page Objects (HomePage, SearchPanel, ProductsMenu, ProductListPage), feature files and step definitions; execute all required scenarios and put genuine HTML Extent/Cucumber report, logs and screenshots here.

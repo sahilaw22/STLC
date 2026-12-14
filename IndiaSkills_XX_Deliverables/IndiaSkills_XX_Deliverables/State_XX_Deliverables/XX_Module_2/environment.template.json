@@ -1,0 +1,52 @@
+{
+  "id": "replace-id",
+  "name": "Contact List Local",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "https://thinking-tester-contact-list.herokuapp.com",
+      "enabled": true
+    },
+    {
+      "key": "email",
+      "value": "YOUR_REGISTERED_EMAIL",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "YOUR_PASSWORD",
+      "enabled": true
+    },
+    {
+      "key": "token",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "contactId",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "firstName",
+      "value": "Aarav",
+      "enabled": true
+    },
+    {
+      "key": "lastName",
+      "value": "Sharma",
+      "enabled": true
+    },
+    {
+      "key": "updatedLastName",
+      "value": "Verma",
+      "enabled": true
+    },
+    {
+      "key": "contactEmail",
+      "value": "aarav.contact@example.com",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- Topics covered in the video (needs internet; LambdaTest cloud class skips without LT_* env vars). -->
+<suite name="Video topics">
+  <test name="video">
+    <groups><run><exclude name="intentional-fail"/></run></groups>
+    <packages><package name="com.revision.video"/></packages>
+  </test>
+</suite>

@@ -1,0 +1,1 @@
+Suggested layout: pages/, steps/, hooks/, support/, features/. Reuse the State Module 1 Maven Selenium+Cucumber+TestNG starter as a base; implement site-specific selectors only after inspecting live DOM.
